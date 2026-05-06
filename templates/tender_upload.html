@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Tender</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; }
+        .container { max-width: 800px; margin: 50px auto; background: white; padding: 30px; border-radius: 10px; }
+        .upload-area { border: 2px dashed #ccc; border-radius: 10px; padding: 40px; text-align: center; margin: 20px 0; cursor: pointer; }
+        .btn { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        .criteria-list { margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 10px; display: none; }
+        .criteria-item { padding: 10px; border-bottom: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <div class="navbar">🏛️ Tender Evaluation System | <a href="/dashboard" style="color:white;">← Back</a></div>
+    <div class="container">
+        <h2>Upload Tender Document</h2>
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size: 48px;">📁</div>
+            <div>Click to upload tender (PDF, TXT, DOCX)</div>
+        </div>
+        <input type="file" id="fileInput" style="display:none" accept=".pdf,.txt,.docx">
+        <button class="btn" onclick="uploadTender()">Upload & Extract</button>
+        <div id="criteriaContainer" class="criteria-list"></div>
+        <div id="message" style="margin-top: 20px;"></div>
+    </div>
+    <script>
+        function uploadTender() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) { alert('Select a file'); return; }
+            const formData = new FormData();
+            formData.append('tender_file', file);
+            fetch('/tender/upload', { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        let html = '<h3>Extracted Criteria:</h3>';
+                        data.criteria.forEach(c => {
+                            html += `<div class="criteria-item"><strong>${c.id}:</strong> ${c.description}</div>`;
+                        });
+                        html += '<br><button class="btn" onclick="window.location.href=\'/dashboard\'">Continue to Dashboard →</button>';
+                        document.getElementById('criteriaContainer').innerHTML = html;
+                        document.getElementById('criteriaContainer').style.display = 'block';
+                        document.getElementById('message').innerHTML = '<span style="color:green;">✅ Criteria extracted!</span>';
+                    } else {
+                        document.getElementById('message').innerHTML = '<span style="color:red;">❌ Error: ' + data.error + '</span>';
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

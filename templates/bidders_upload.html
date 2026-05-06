@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Bidders | Tender Evaluation System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f0f2f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-danger {
+            background: #dc3545;
+        }
+        .btn-primary {
+            background: #007bff;
+        }
+        .bidder-list {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .bidder-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #28a745;
+        }
+        .bidder-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .bidder-docs {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .file-list {
+            font-size: 11px;
+            color: #999;
+            margin-top: 3px;
+        }
+        .badge {
+            background: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-bar {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .upload-note {
+            background: #e7f3ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #0066cc;
+        }
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
+        .selected-files {
+            background: #f0f7ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+            display: none;
+        }
+        .selected-files ul {
+            margin-left: 20px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🏛️ Tender Evaluation System</div>
+        <div>
+            <a href="/dashboard">Dashboard</a> | 
+            <a href="/audit/view">Audit Trail</a> | 
+            <a href="/">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Add Bidder Card -->
+        <div class="card">
+            <h2>📦 Add New Bidder</h2>
+            <div class="form-group">
+                <label>Bidder Name / Company Name:</label>
+                <input type="text" id="bidderName" placeholder="e.g., ABC Constructions Pvt Ltd">
+            </div>
+            <div class="form-group">
+                <label>Upload Documents:</label>
+                <!-- IMPORTANT: multiple attribute allows selecting multiple files -->
+                <input type="file" id="documents" multiple accept=".pdf,.docx,.txt,.jpg,.jpeg,.png">
+                <div class="upload-note">
+                    💡 <strong>How to select multiple files:</strong><br>
+                    • <strong>Windows:</strong> Hold down the <kbd>Ctrl</kbd> key and click each file<br>
+                    • <strong>Mac:</strong> Hold down the <kbd>Cmd</kbd> key and click each file<br>
+                    • You can also drag and drop multiple files at once
+                </div>
+                <div id="selectedFilesInfo" class="selected-files">
+                    <strong>📎 Selected files:</strong>
+                    <ul id="selectedFilesList"></ul>
+                </div>
+            </div>
+            <button class="btn" onclick="addBidder()">+ Add Bidder</button>
+        </div>
+        
+        <!-- Bidders List Card -->
+        <div class="card">
+            <h2>📋 Uploaded Bidders</h2>
+            <div id="bidderList" class="bidder-list">
+                <p style="color:#666; text-align:center; padding:20px;">No bidders added yet. Use the form above to add bidders.</p>
+            </div>
+            
+            <hr>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+                <button class="btn btn-success" onclick="runEvaluation()">🚀 Run Evaluation on All Bidders</button>
+                <button class="btn btn-danger" onclick="clearAllBidders()">🗑️ Clear All Bidders</button>
+                <button class="btn btn-primary" onclick="window.location.href='/dashboard'">← Back to Dashboard</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="statusBar" class="status-bar">✅ Success!</div>
+    
+    <script>
+        // Show selected files when user selects them
+        document.getElementById('documents').addEventListener('change', function(e) {
+            const files = e.target.files;
+            const selectedDiv = document.getElementById('selectedFilesInfo');
+            const list = document.getElementById('selectedFilesList');
+            
+            if (files.length > 0) {
+                list.innerHTML = '';
+                for (let i = 0; i < files.length; i++) {
+                    const li = document.createElement('li');
+                    li.textContent = `${files[i].name} (${(files[i].size / 1024).toFixed(1)} KB)`;
+                    list.appendChild(li);
+                }
+                selectedDiv.style.display = 'block';
+            } else {
+                selectedDiv.style.display = 'none';
+            }
+        });
+        
+        // Store bidders locally
+        let bidders = [];
+        
+        // Load bidders on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBiddersList();
+        });
+        
+        function addBidder() {
+            const bidderName = document.getElementById('bidderName').value.trim();
+            const fileInput = document.getElementById('documents');
+            const files = fileInput.files;
+            
+            if (!bidderName) {
+                showStatus('❌ Please enter bidder name', 'error');
+                return;
+            }
+            
+            if (files.length === 0) {
+                showStatus('❌ Please select at least one document', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('bidder_name', bidderName);
+            
+            // Add ALL selected files
+            for (let i = 0; i < files.length; i++) {
+                formData.append('documents', files[i]);
+            }
+            
+            showStatus(`📤 Uploading ${files.length} files for ${bidderName}...`, 'info');
+            
+            fetch('/bidder/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus(`✅ ${bidderName} added with ${data.files_uploaded} documents!`, 'success');
+                    
+                    // Clear form
+                    document.getElementById('bidderName').value = '';
+                    fileInput.value = '';
+                    document.getElementById('selectedFilesInfo').style.display = 'none';
+                    
+                    // Refresh bidder list
+                    loadBiddersList();
+                } else {
+                    showStatus(`❌ Error: ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                showStatus(`❌ Error: ${err.message}`, 'error');
+            });
+        }
+        
+        function loadBiddersList() {
+            fetch('/api/bidders/list')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('bidderList');
+                    if (data.bidders && data.bidders.length > 0) {
+                        bidders = data.bidders;
+                        container.innerHTML = bidders.map(bidder => `
+                            <div class="bidder-item">
+                                <div>
+                                    <div class="bidder-name">🏢 ${bidder.name}</div>
+                                    <div class="bidder-docs">📄 ${bidder.document_count} document(s) uploaded</div>
+                                    <div class="file-list">📁 ${bidder.files ? bidder.files.join(', ') : ''}</div>
+                                </div>
+                                <span class="badge">Ready</span>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = '<p style="color:#666; text-align:center; padding:20px;">No bidders added yet. Use the form above to add bidders.</p>';
+                    }
+                })
+                .catch(err => {
+                    console.error('Error loading bidders:', err);
+                });
+        }
+        
+        function runEvaluation() {
+            if (bidders.length === 0) {
+                showStatus('❌ No bidders to evaluate. Please add bidders first.', 'error');
+                return;
+            }
+            
+            showStatus('🚀 Running evaluation on all bidders... This may take a moment.', 'info');
+            
+            fetch('/evaluation/run', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus(`✅ Evaluation complete! ${data.eligible} Eligible, ${data.not_eligible} Not Eligible, ${data.manual_review} Need Review`, 'success');
+                    
+                    // Open report in new tab
+                    if (data.report_url) {
+                        setTimeout(() => {
+                            window.open(data.report_url, '_blank');
+                        }, 1000);
+                    }
+                } else {
+                    showStatus(`❌ Evaluation failed: ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                showStatus(`❌ Error: ${err.message}`, 'error');
+            });
+        }
+        
+        function clearAllBidders() {
+            if (confirm('⚠️ Are you sure? This will remove ALL bidder data. This cannot be undone.')) {
+                fetch('/reset', { method: 'POST' })
+                    .then(() => {
+                        bidders = [];
+                        loadBiddersList();
+                        showStatus('✅ All bidders cleared successfully!', 'success');
+                    })
+                    .catch(err => {
+                        showStatus(`❌ Error: ${err.message}`, 'error');
+                    });
+            }
+        }
+        
+        function showStatus(message, type) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = message;
+            
+            if (type === 'error') {
+                bar.style.background = '#dc3545';
+            } else if (type === 'info') {
+                bar.style.background = '#17a2b8';
+            } else {
+                bar.style.background = '#28a745';
+            }
+            
+            bar.style.display = 'block';
+            
+            setTimeout(() => {
+                bar.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

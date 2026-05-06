@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 30px; }
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .action-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: #333;
+            display: block;
+            transition: transform 0.2s;
+        }
+        .action-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .action-icon { font-size: 48px; margin-bottom: 15px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-number { font-size: 36px; font-weight: bold; }
+        .btn-reset {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div>🏛️ Tender Evaluation System</div>
+        <div><a href="/audit/view" style="color:white;">Audit Trail</a> | <a href="/" style="color:white;">Logout</a></div>
+    </div>
+    <div class="container">
+        <div class="welcome-card">
+            <h2>Welcome to Procurement Dashboard</h2>
+            <p>Upload tender, manage bidders, and run AI-powered evaluation</p>
+        </div>
+        <div class="action-grid">
+            <a href="/tender/upload" class="action-card">
+                <div class="action-icon">📄</div>
+                <div><strong>Upload Tender</strong></div>
+                <small>Extract eligibility criteria</small>
+            </a>
+            <a href="/tender/upload" class="action-card">
+                <div class="action-icon">📦</div>
+                <div><strong>Manage Bidders</strong></div>
+                <small>Upload bidder documents</small>
+            </a>
+            <div class="action-card" onclick="runEvaluation()">
+                <div class="action-icon">⚡</div>
+                <div><strong>Run Evaluation</strong></div>
+                <small>Evaluate all bidders</small>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat-card"><div class="stat-number" id="eligibleCount">0</div><div>Eligible</div></div>
+            <div class="stat-card"><div class="stat-number" id="notEligibleCount">0</div><div>Not Eligible</div></div>
+            <div class="stat-card"><div class="stat-number" id="manualCount">0</div><div>Manual Review</div></div>
+        </div>
+        <button class="btn-reset" onclick="resetSystem()">Reset System</button>
+    </div>
+    <script>
+        function runEvaluation() {
+            fetch('/evaluation/run', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('eligibleCount').innerText = data.eligible;
+                        document.getElementById('notEligibleCount').innerText = data.not_eligible;
+                        document.getElementById('manualCount').innerText = data.manual_review;
+                        alert(`Evaluation Complete!\nEligible: ${data.eligible}\nNot Eligible: ${data.not_eligible}\nManual Review: ${data.manual_review}`);
+                        window.open(data.report_url, '_blank');
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                });
+        }
+        function resetSystem() {
+            if (confirm('Reset all data?')) {
+                fetch('/reset', { method: 'POST' }).then(() => location.reload());
+            }
+        }
+    </script>
+</body>
+</html>

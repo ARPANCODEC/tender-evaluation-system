@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tender Evaluation System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container { text-align: center; padding: 40px; }
+        h1 { color: white; font-size: 48px; margin-bottom: 20px; }
+        .subtitle { color: rgba(255,255,255,0.9); font-size: 20px; margin-bottom: 40px; }
+        .features { display: flex; gap: 30px; justify-content: center; margin-bottom: 50px; flex-wrap: wrap; }
+        .feature {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            width: 200px;
+            color: white;
+        }
+        .feature-icon { font-size: 32px; margin-bottom: 10px; }
+        .btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .footer { margin-top: 60px; color: rgba(255,255,255,0.6); font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="feature-icon" style="font-size: 64px;">🏛️</div>
+        <h1>Tender Evaluation System</h1>
+        <div class="subtitle">AI-Assisted Eligibility Analysis for Government Procurement</div>
+        <div class="features">
+            <div class="feature"><div class="feature-icon">📄</div><div>Extract Criteria</div></div>
+            <div class="feature"><div class="feature-icon">📁</div><div>Parse Submissions</div></div>
+            <div class="feature"><div class="feature-icon">✅</div><div>Evaluate Eligibility</div></div>
+            <div class="feature"><div class="feature-icon">🔍</div><div>Audit Trail</div></div>
+        </div>
+        <a href="/dashboard" class="btn">🚀 Launch Dashboard →</a>
+        <div class="footer">AI for Bharat | CRPF Tender Evaluation Challenge</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Trail</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; }
+        .container { max-width: 1200px; margin: 30px auto; background: white; padding: 20px; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f2f2f2; }
+        .hash { font-family: monospace; font-size: 11px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">🏛️ Tender Evaluation System | <a href="/dashboard" style="color:white;">← Dashboard</a></div>
+    <div class="container">
+        <h2>Audit Trail Logs</h2>
+        <table>
+            <thead><tr><th>Audit ID</th><th>Timestamp</th><th>Entries</th><th>Details</th></tr></thead>
+            <tbody>
+                {% for audit in audits %}
+                <tr>
+                    <td>{{ audit.audit_id }}</td>
+                    <td>{{ audit.generated_at }}</td>
+                    <td>{{ audit.total_entries }}</td>
+                    <td><a href="/audit_logs/{{ audit.file }}" target="_blank">View →</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No audit logs found. Run evaluation first.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
